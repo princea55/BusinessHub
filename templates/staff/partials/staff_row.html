@@ -1,0 +1,75 @@
+<tr id="staff-row-{{ staff_member.pk }}" {% if oob %}hx-swap-oob="outerHTML"{% endif %} class="hover:bg-slate-50/75">
+  <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-medium text-slate-700">
+    {{ staff_member.employee_id }}
+  </td>
+  <td class="px-4 py-3.5">
+    <div class="font-medium text-slate-900">
+      <a
+        href="{% url 'staff:detail' staff_member.pk %}"
+        class="hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 rounded"
+      >
+        {{ staff_member.full_name }}
+      </a>
+    </div>
+    <div class="text-xs text-slate-500">{{ staff_member.email }}</div>
+    <div class="text-xs text-slate-500">{{ staff_member.job_title }}</div>
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5 text-sm text-slate-700">
+    <span>{{ staff_member.department.name }}</span>
+    <span class="ml-1 text-xs text-slate-400">({{ staff_member.department.code }})</span>
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5">
+    {% include "components/status_badge.html" with status=staff_member.role %}
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5">
+    {% include "components/status_badge.html" with status=staff_member.status %}
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5 text-sm text-slate-600">
+    {% if staff_member.hire_date %}
+      {{ staff_member.hire_date|date:"M j, Y" }}
+    {% else %}
+      <span class="text-slate-400">—</span>
+    {% endif %}
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5 text-right text-sm">
+    <div class="inline-flex items-center justify-end gap-2">
+      <a
+        href="{% url 'staff:detail' staff_member.pk %}"
+        class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+      >
+        View
+      </a>
+      <a
+        href="{% url 'staff:edit' staff_member.pk %}"
+        class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+      >
+        Edit
+      </a>
+      {% if staff_member.user_id == request.user.id and staff_member.is_active %}
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          title="You cannot deactivate your own active account"
+          class="cursor-not-allowed rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-400"
+        >
+          Current user
+        </button>
+      {% else %}
+        <button
+          type="button"
+          hx-post="{% url 'staff:toggle_status' staff_member.pk %}"
+          hx-vals='{"target": "list"}'
+          hx-swap="none"
+          hx-confirm="{% if staff_member.is_active %}Deactivate {{ staff_member.full_name }}?{% else %}Activate {{ staff_member.full_name }}?{% endif %}"
+          data-confirm-title="{% if staff_member.is_active %}Deactivate staff member{% else %}Activate staff member{% endif %}"
+          data-confirm-label="{% if staff_member.is_active %}Deactivate{% else %}Activate{% endif %}"
+          data-confirm-variant="{% if staff_member.is_active %}danger{% else %}primary{% endif %}"
+          class="rounded-lg border px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-offset-1 {% if staff_member.is_active %}border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 focus:ring-rose-600{% else %}border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus:ring-emerald-600{% endif %}"
+        >
+          {% if staff_member.is_active %}Deactivate{% else %}Activate{% endif %}
+        </button>
+      {% endif %}
+    </div>
+  </td>
+</tr>

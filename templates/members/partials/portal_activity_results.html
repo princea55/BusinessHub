@@ -1,0 +1,75 @@
+{% if activities %}
+  <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+    <table class="min-w-full divide-y divide-slate-200">
+      <caption class="sr-only">Member account activity history</caption>
+      <thead class="bg-slate-50">
+        <tr>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Date</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Event</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Summary</th>
+          <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">Details</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 bg-white text-sm">
+        {% for activity in activities %}
+          <tr class="hover:bg-slate-50/75">
+            <td class="whitespace-nowrap px-4 py-3.5 text-slate-600">
+              {{ activity.occurred_at|date:"M j, Y, P" }}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3.5">
+              {% include "components/status_badge.html" with status=activity.event_type %}
+            </td>
+            <td class="px-4 py-3.5 font-medium text-slate-900">
+              {{ activity.summary }}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3.5 text-right">
+              <a
+                href="{% url 'members:activity_detail' activity.pk %}"
+                class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+              >
+                View
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+    <nav aria-label="Account history pagination" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <p class="text-sm text-slate-600">
+        Page <span class="font-semibold text-slate-900">{{ page_obj.number }}</span> of
+        <span class="font-semibold text-slate-900">{{ page_obj.paginator.num_pages }}</span>
+      </p>
+      <div class="flex items-center gap-2">
+        {% if page_obj.has_previous %}
+          <a
+            href="{% url 'members:records' %}?page={{ page_obj.previous_page_number }}"
+            hx-get="{% url 'members:records' %}?page={{ page_obj.previous_page_number }}"
+            hx-target="#portal-activity-results"
+            hx-push-url="true"
+            hx-indicator="#portal-activity-loading"
+            class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+          >
+            Previous
+          </a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a
+            href="{% url 'members:records' %}?page={{ page_obj.next_page_number }}"
+            hx-get="{% url 'members:records' %}?page={{ page_obj.next_page_number }}"
+            hx-target="#portal-activity-results"
+            hx-push-url="true"
+            hx-indicator="#portal-activity-loading"
+            class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+          >
+            Next
+          </a>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+{% else %}
+  {% include "components/empty_state.html" with title="No account activity yet" description="Recorded membership updates and status changes will appear here." %}
+{% endif %}

@@ -1,0 +1,12 @@
+{% load core_tags %}
+{% with classes=variant|default:"primary"|button_classes %}
+  {% if href %}
+    <a href="{{ href }}" class="{{ classes }} {{ extra_classes|default:'' }}">{{ label }}</a>
+  {% else %}
+    <button
+      type="{{ type|default:'button' }}"
+      {% if disabled %}disabled{% endif %}
+      class="disabled:cursor-not-allowed disabled:opacity-50 {{ classes }} {{ extra_classes|default:'' }}"
+    >{{ label }}</button>
+  {% endif %}
+{% endwith %}

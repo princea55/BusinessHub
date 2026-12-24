@@ -1,0 +1,61 @@
+{% load wagtailimages_tags website_tags %}
+<section class="space-y-8">
+  {% if value.heading or value.subheading %}
+    <div class="max-w-2xl">
+      {% if value.heading %}
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          {{ value.heading }}
+        </h2>
+      {% endif %}
+      {% if value.subheading %}
+        <p class="mt-2 text-base text-slate-600">{{ value.subheading }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {% for service in value.services %}
+      {% resolve_cta_url service.cta_page service.cta_url as service_href %}
+      <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        {% if service.image %}
+          {% image service.image fill-720x420 as service_img %}
+          <img
+            src="{{ service_img.url }}"
+            width="{{ service_img.width }}"
+            height="{{ service_img.height }}"
+            loading="lazy"
+            alt="{{ service.image_alt|default:service.image.default_alt_text|default:service.title }}"
+            class="h-44 w-full object-cover border-b border-slate-200"
+          >
+        {% endif %}
+        <div class="flex flex-1 flex-col justify-between p-6">
+          <div>
+            {% if service.category or service.badge %}
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                {% if service.category %}
+                  <span class="font-semibold uppercase tracking-wide text-indigo-600">{{ service.category }}</span>
+                {% endif %}
+                {% if service.badge %}
+                  <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700">{{ service.badge }}</span>
+                {% endif %}
+              </div>
+            {% endif %}
+            <h3 class="mt-2 text-lg font-semibold text-slate-900">{{ service.title }}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ service.summary }}</p>
+          </div>
+          {% if service_href and service.cta_label %}
+            <div class="mt-5">
+              <a
+                href="{{ service_href }}"
+                class="inline-flex items-center text-sm font-semibold text-indigo-600 hover:text-indigo-700 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+              >
+                {{ service.cta_label }}
+                <span aria-hidden="true" class="ml-1">&rarr;</span>
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>

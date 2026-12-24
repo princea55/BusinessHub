@@ -1,0 +1,44 @@
+{% load core_tags %}
+<div class="space-y-1.5">
+  {% if field.field.widget.input_type == "checkbox" %}
+    <div class="flex items-start gap-2.5">
+      <div class="flex h-5 items-center">
+        {% field_widget field %}
+      </div>
+      <div class="text-sm">
+        <label for="{{ field.id_for_label }}" class="font-medium text-slate-700">
+          {{ field.label }}
+          {% if field.field.required %}
+            <span class="text-rose-600" aria-hidden="true">*</span>
+            <span class="sr-only">(required)</span>
+          {% endif %}
+        </label>
+        {% if field.help_text %}
+          <p id="{{ field.id_for_label }}-help" class="text-xs text-slate-500">{{ field.help_text }}</p>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-700">
+      {{ field.label }}
+      {% if field.field.required %}
+        <span class="text-rose-600" aria-hidden="true">*</span>
+        <span class="sr-only">(required)</span>
+      {% endif %}
+    </label>
+    <div>
+      {% field_widget field %}
+    </div>
+    {% if field.help_text %}
+      <p id="{{ field.id_for_label }}-help" class="text-xs text-slate-500">{{ field.help_text }}</p>
+    {% endif %}
+  {% endif %}
+
+  {% if field.errors %}
+    <ul id="{{ field.id_for_label }}-error" role="alert" class="space-y-0.5 text-xs font-medium text-rose-700">
+      {% for error in field.errors %}
+        <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load core_tags %}
+
+{% block title %}{% block page_title %}Member Portal{% endblock %} · BusinessHub{% endblock %}
+
+{% block layout %}
+<div x-data="{ mobileMenuOpen: false }" @keydown.escape.window="mobileMenuOpen = false" class="flex min-h-screen flex-col bg-slate-50">
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-6">
+        <span class="text-base font-bold tracking-tight text-indigo-700">BusinessHub Member</span>
+        <nav aria-label="Member portal navigation" class="hidden items-center gap-2 md:flex">
+          {% block member_nav %}
+            {% if request.user.is_authenticated %}
+              {% is_nav_active 'members:dashboard' as dashboard_active %}
+              <a
+                href="{% url 'members:dashboard' %}"
+                {% if dashboard_active %}aria-current="page"{% endif %}
+                class="rounded-lg px-3 py-2 text-sm font-medium transition {% if dashboard_active %}bg-indigo-50 text-indigo-700{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}"
+              >
+                Dashboard
+              </a>
+              {% is_nav_active 'members:records, members:activity_detail' as records_active %}
+              <a
+                href="{% url 'members:records' %}"
+                {% if records_active %}aria-current="page"{% endif %}
+                class="rounded-lg px-3 py-2 text-sm font-medium transition {% if records_active %}bg-indigo-50 text-indigo-700{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}"
+              >
+                My Records
+              </a>
+              {% is_nav_active 'portal_requests:list, portal_requests:create, portal_requests:detail' as requests_active %}
+              <a
+                href="{% url 'portal_requests:list' %}"
+                {% if requests_active %}aria-current="page"{% endif %}
+                class="rounded-lg px-3 py-2 text-sm font-medium transition {% if requests_active %}bg-indigo-50 text-indigo-700{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}"
+              >
+                Change Requests
+              </a>
+              {% is_nav_active 'accounts:profile, accounts:password_change, accounts:password_change_done' as account_active %}
+              <a
+                href="{% url 'accounts:profile' %}"
+                {% if account_active %}aria-current="page"{% endif %}
+                class="rounded-lg px-3 py-2 text-sm font-medium transition {% if account_active %}bg-indigo-50 text-indigo-700{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}"
+              >
+                My Account
+              </a>
+            {% endif %}
+          {% endblock %}
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden md:flex md:items-center md:gap-3">
+          {% block member_user_menu %}
+            {% if request.user.is_authenticated %}
+              <span class="text-sm font-medium text-slate-700">
+                {{ request.user.get_full_name|default:request.user.username }}
+              </span>
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button
+                  type="submit"
+                  class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+                >
+                  Sign out
+                </button>
+              </form>
+            {% else %}
+              <a
+                href="{% url 'accounts:login' %}"
+                class="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+              >
+                Sign in
+              </a>
+            {% endif %}
+          {% endblock %}
+        </div>
+        <button
+          type="button"
+          @click="mobileMenuOpen = !mobileMenuOpen"
+          :aria-expanded="mobileMenuOpen.toString()"
+          aria-controls="member-mobile-nav"
+          class="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 md:hidden"
+          aria-label="Toggle member navigation"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav
+      id="member-mobile-nav"
+      x-cloak
+      x-show="mobileMenuOpen"
+      aria-label="Mobile member navigation"
+      class="border-t border-slate-200 bg-white px-4 py-3 md:hidden"
+    >
+      <div class="space-y-1">
+        {% block member_mobile_nav %}
+          {% if request.user.is_authenticated %}
+            <a
+              href="{% url 'members:dashboard' %}"
+              class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Dashboard
+            </a>
+            <a
+              href="{% url 'members:records' %}"
+              class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              My Records
+            </a>
+            <a
+              href="{% url 'portal_requests:list' %}"
+              class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Change Requests
+            </a>
+            <a
+              href="{% url 'accounts:profile' %}"
+              class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              My Account
+            </a>
+          {% endif %}
+          {% if request.user.is_authenticated %}
+            <form method="post" action="{% url 'accounts:logout' %}" class="pt-1">
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Sign out
+              </button>
+            </form>
+          {% else %}
+            <a
+              href="{% url 'accounts:login' %}"
+              class="block rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            >
+              Sign in
+            </a>
+          {% endif %}
+        {% endblock %}
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+    {% include "components/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="mx-auto max-w-5xl px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
+      BusinessHub Member Portal
+    </div>
+  </footer>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% if departments %}
+  <div class="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm md:block">
+    <table class="min-w-full divide-y divide-slate-200">
+      <caption class="sr-only">Organizational departments</caption>
+      <thead class="bg-slate-50">
+        <tr>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Code</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Department</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Staff Assigned</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Status</th>
+          <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 bg-white">
+        {% for department in departments %}
+          {% include "staff/partials/department_row.html" %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="space-y-3 md:hidden">
+    {% for department in departments %}
+      {% include "staff/partials/department_card.html" %}
+    {% endfor %}
+  </div>
+
+  {% if is_paginated %}
+    <nav aria-label="Departments pagination" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <p class="text-sm text-slate-600">
+        Page <span class="font-semibold text-slate-900">{{ page_obj.number }}</span> of
+        <span class="font-semibold text-slate-900">{{ page_obj.paginator.num_pages }}</span>
+      </p>
+      <div class="flex items-center gap-2">
+        {% if page_obj.has_previous %}
+          <a
+            href="{% url 'staff:department_list' %}?{% if query_params_without_page %}{{ query_params_without_page }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+            hx-get="{% url 'staff:department_list' %}?{% if query_params_without_page %}{{ query_params_without_page }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+            hx-target="#department-results"
+            hx-push-url="true"
+            hx-indicator="#department-loading"
+            class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+          >
+            Previous
+          </a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a
+            href="{% url 'staff:department_list' %}?{% if query_params_without_page %}{{ query_params_without_page }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+            hx-get="{% url 'staff:department_list' %}?{% if query_params_without_page %}{{ query_params_without_page }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+            hx-target="#department-results"
+            hx-push-url="true"
+            hx-indicator="#department-loading"
+            class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+          >
+            Next
+          </a>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+{% else %}
+  {% if has_active_filters %}
+    {% url 'staff:department_list' as clear_dept_url %}
+    {% include "components/empty_state.html" with title="No matching departments" description="Try adjusting your search term or status filter." action_url=clear_dept_url action_label="Clear filters" %}
+  {% else %}
+    {% url 'staff:department_create' as create_dept_url %}
+    {% include "components/empty_state.html" with title="No departments yet" description="Create your first department before assigning staff members." action_url=create_dept_url action_label="Add Department" %}
+  {% endif %}
+{% endif %}

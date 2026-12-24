@@ -1,0 +1,215 @@
+{% extends "layouts/member.html" %}
+{% load request_tags %}
+
+{% block page_title %}Member Dashboard · BusinessHub{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Member Portal</p>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+          Welcome back, {{ member.full_name }}
+        </h1>
+        <p class="mt-1 text-sm text-slate-600">
+          Member ID: <span class="font-mono font-medium text-slate-800">{{ member.member_id }}</span>
+          · {{ member.get_membership_tier_display }} Membership
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        {% include "components/status_badge.html" with status=member.status %}
+        {% url 'portal_requests:create' as create_request_url %}
+        {% include "components/button.html" with label="Request Change" href=create_request_url variant="secondary" %}
+        {% url 'members:records' as records_url %}
+        {% include "components/button.html" with label="View My Records" href=records_url variant="primary" %}
+      </div>
+    </div>
+
+    {% if member.status != "active" %}
+      <div role="status" class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        Your membership status is currently <strong>{{ member.get_status_display }}</strong>.
+        Contact BusinessHub staff if you need assistance activating your membership.
+      </div>
+    {% endif %}
+  </section>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Personal &amp; Contact Summary</h2>
+          <p class="mt-0.5 text-sm text-slate-500">Your current contact details on file.</p>
+        </div>
+        <a
+          href="{% url 'members:records' %}"
+          class="text-sm font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 rounded"
+        >
+          Full details
+        </a>
+      </div>
+      <dl class="divide-y divide-slate-200 px-6 text-sm">
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Full name</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.full_name }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Email</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.email }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Phone</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.phone|default:"Not provided" }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Address</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.formatted_address|default:"Not provided" }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Membership Status</h2>
+          <p class="mt-0.5 text-sm text-slate-500">Plan tier and membership lifecycle dates.</p>
+        </div>
+        <a
+          href="{% url 'accounts:profile' %}"
+          class="text-sm font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 rounded"
+        >
+          Account security
+        </a>
+      </div>
+      <dl class="divide-y divide-slate-200 px-6 text-sm">
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Status</dt>
+          <dd class="sm:col-span-2">{% include "components/status_badge.html" with status=member.status %}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Membership tier</dt>
+          <dd class="sm:col-span-2">{% include "components/status_badge.html" with status=member.membership_tier %}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Joined date</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.joined_date|date:"M j, Y" }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Renewal date</dt>
+          <dd class="text-slate-900 sm:col-span-2">
+            {% if member.renewal_date %}
+              {{ member.renewal_date|date:"M j, Y" }}
+            {% else %}
+              <span class="text-slate-400">Not scheduled</span>
+            {% endif %}
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900">Recent Change Requests</h2>
+        <p class="mt-0.5 text-sm text-slate-500">Track profile, address, and contact update requests.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          href="{% url 'portal_requests:create' %}"
+          class="rounded text-sm font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+        >
+          New request
+        </a>
+        <a
+          href="{% url 'portal_requests:list' %}"
+          class="rounded text-sm font-medium text-slate-600 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+        >
+          View all requests
+        </a>
+      </div>
+    </div>
+
+    {% if recent_requests %}
+      <ul class="divide-y divide-slate-200 px-6">
+        {% for req in recent_requests %}
+          <li class="flex flex-wrap items-center justify-between gap-3 py-4 text-sm">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <a
+                  href="{% url 'portal_requests:detail' req.pk %}"
+                  class="font-medium text-slate-900 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 rounded"
+                >
+                  {{ req.reference_code }} · {{ req.get_request_type_display }}
+                </a>
+                <span class="text-xs text-slate-500">{{ req|changed_fields_summary }}</span>
+              </div>
+              <p class="mt-0.5 text-xs text-slate-500">
+                Submitted {{ req.created_at|date:"M j, Y, P" }}
+                {% if req.reviewed_at %}
+                  · Reviewed {{ req.reviewed_at|date:"M j, Y" }}
+                {% endif %}
+              </p>
+              {% if req.approval_actions.all %}
+                {% with latest=req.approval_actions.all.0 %}
+                  {% if latest.comment %}
+                    <p class="mt-1 truncate text-xs text-slate-600">
+                      Staff note: {{ latest.comment }}
+                    </p>
+                  {% endif %}
+                {% endwith %}
+              {% endif %}
+            </div>
+            {% include "components/status_badge.html" with status=req.status %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="p-6">
+        {% url 'portal_requests:create' as new_request_url %}
+        {% include "components/empty_state.html" with title="No change requests yet" description="Need to update your name, address, or contact details? Submit a request for staff review." action_url=new_request_url action_label="Request Change" %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900">Recent Account Activity</h2>
+        <p class="mt-0.5 text-sm text-slate-500">Latest updates recorded for your membership.</p>
+      </div>
+      <a
+        href="{% url 'members:records' %}#account-history"
+        class="text-sm font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 rounded"
+      >
+        View full history
+      </a>
+    </div>
+
+    {% if recent_activities %}
+      <ul class="divide-y divide-slate-200 px-6">
+        {% for activity in recent_activities %}
+          <li class="flex flex-wrap items-center justify-between gap-3 py-4 text-sm">
+            <div>
+              <a
+                href="{% url 'members:activity_detail' activity.pk %}"
+                class="font-medium text-slate-900 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 rounded"
+              >
+                {{ activity.summary }}
+              </a>
+              <p class="mt-0.5 text-xs text-slate-500">
+                {{ activity.get_event_type_display }} · {{ activity.occurred_at|date:"M j, Y, P" }}
+              </p>
+            </div>
+            {% include "components/status_badge.html" with status=activity.event_type %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="p-6">
+        {% include "components/empty_state.html" with title="No account activity yet" description="Membership updates and status changes will appear here." %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

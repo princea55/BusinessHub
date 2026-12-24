@@ -1,0 +1,14 @@
+<figure class="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+  <blockquote class="text-base font-medium leading-relaxed text-slate-800 sm:text-lg">
+    &ldquo;{{ value.quote }}&rdquo;
+  </blockquote>
+  <figcaption class="mt-4 text-sm text-slate-600">
+    <span class="font-semibold text-slate-900">{{ value.author_name }}</span>
+    {% if value.author_role %}
+      <span> &middot; {{ value.author_role }}</span>
+    {% endif %}
+    {% if value.organization %}
+      <span> &middot; {{ value.organization }}</span>
+    {% endif %}
+  </figcaption>
+</figure>

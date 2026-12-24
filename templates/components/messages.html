@@ -1,0 +1,12 @@
+{% if messages %}
+  <div class="space-y-2 mb-6" aria-live="polite">
+    {% for message in messages %}
+      <div
+        role="alert"
+        class="flex items-center gap-3 rounded-lg border px-4 py-3 text-sm font-medium {% if 'error' in message.tags %}border-rose-200 bg-rose-50 text-rose-900{% elif 'warning' in message.tags %}border-amber-200 bg-amber-50 text-amber-900{% elif 'success' in message.tags %}border-emerald-200 bg-emerald-50 text-emerald-900{% else %}border-slate-200 bg-white text-slate-800{% endif %}"
+      >
+        <span>{{ message }}</span>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

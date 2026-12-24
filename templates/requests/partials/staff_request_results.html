@@ -1,0 +1,151 @@
+<div id="staff-request-sort-state">
+  <input type="hidden" name="sort" value="{{ current_sort }}">
+  <input type="hidden" name="dir" value="{{ current_dir }}">
+</div>
+
+{% if change_requests %}
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+    <p>
+      Showing
+      <span class="font-semibold text-slate-900">{{ page_obj.start_index }}</span>–<span class="font-semibold text-slate-900">{{ page_obj.end_index }}</span>
+      of
+      <span class="font-semibold text-slate-900">{{ page_obj.paginator.count }}</span>
+      request{{ page_obj.paginator.count|pluralize }}
+    </p>
+    {% if has_active_filters %}
+      <a
+        href="{% url 'staff_requests:list' %}"
+        class="rounded font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+      >
+        Clear filters
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm md:block">
+    <table class="min-w-full divide-y divide-slate-200">
+      <caption class="sr-only">Member change requests approval queue</caption>
+      <thead class="bg-slate-50">
+        <tr>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+            Request
+          </th>
+          {% for col in sort_columns %}
+            <th
+              scope="col"
+              aria-sort="{{ col.aria_sort }}"
+              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+            >
+              <a
+                href="{% url 'staff_requests:list' %}?{{ col.query_string }}"
+                hx-get="{% url 'staff_requests:list' %}?{{ col.query_string }}"
+                hx-target="#staff-request-results"
+                hx-push-url="true"
+                hx-indicator="#staff-request-loading"
+                class="group inline-flex items-center gap-1 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 {% if col.is_active %}text-indigo-700{% else %}hover:text-slate-900{% endif %}"
+              >
+                <span>{{ col.label }}</span>
+                <span aria-hidden="true" class="text-slate-400 group-hover:text-slate-600">
+                  {% if col.aria_sort == "ascending" %}
+                    ↑
+                  {% elif col.aria_sort == "descending" %}
+                    ↓
+                  {% else %}
+                    ↕
+                  {% endif %}
+                </span>
+              </a>
+            </th>
+          {% endfor %}
+          <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">
+            Actions
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 bg-white">
+        {% for req in change_requests %}
+          {% include "requests/partials/staff_request_row.html" %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="space-y-3 md:hidden">
+    {% for req in change_requests %}
+      {% include "requests/partials/staff_request_card.html" %}
+    {% endfor %}
+  </div>
+
+  {% if is_paginated %}
+    <nav aria-label="Change requests pagination" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <p class="text-sm text-slate-600">
+        Page <span class="font-semibold text-slate-900">{{ page_obj.number }}</span> of
+        <span class="font-semibold text-slate-900">{{ page_obj.paginator.num_pages }}</span>
+      </p>
+      <div class="flex flex-wrap items-center gap-2">
+        {% if page_obj.has_previous %}
+          <a
+            href="{% url 'staff_requests:list' %}?{% if query_params_without_page %}{{ query_params_without_page }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+            hx-get="{% url 'staff_requests:list' %}?{% if query_params_without_page %}{{ query_params_without_page }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+            hx-target="#staff-request-results"
+            hx-push-url="true"
+            hx-indicator="#staff-request-loading"
+            class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+          >
+            Previous
+          </a>
+        {% else %}
+          <span class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-400">
+            Previous
+          </span>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+          {% if num == page_obj.number %}
+            <span
+              aria-current="page"
+              class="inline-flex items-center rounded-lg border border-indigo-600 bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white"
+            >
+              {{ num }}
+            </span>
+          {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+            <a
+              href="{% url 'staff_requests:list' %}?{% if query_params_without_page %}{{ query_params_without_page }}&amp;{% endif %}page={{ num }}"
+              hx-get="{% url 'staff_requests:list' %}?{% if query_params_without_page %}{{ query_params_without_page }}&amp;{% endif %}page={{ num }}"
+              hx-target="#staff-request-results"
+              hx-push-url="true"
+              hx-indicator="#staff-request-loading"
+              class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+            >
+              {{ num }}
+            </a>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <a
+            href="{% url 'staff_requests:list' %}?{% if query_params_without_page %}{{ query_params_without_page }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+            hx-get="{% url 'staff_requests:list' %}?{% if query_params_without_page %}{{ query_params_without_page }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+            hx-target="#staff-request-results"
+            hx-push-url="true"
+            hx-indicator="#staff-request-loading"
+            class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+          >
+            Next
+          </a>
+        {% else %}
+          <span class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-400">
+            Next
+          </span>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+{% else %}
+  {% if has_active_filters %}
+    {% url 'staff_requests:list' as clear_url %}
+    {% include "components/empty_state.html" with title="No matching change requests" description="Try adjusting your search term or clearing status and request type filters." action_url=clear_url action_label="Clear filters" %}
+  {% else %}
+    {% include "components/empty_state.html" with title="No change requests yet" description="Member-submitted profile, address, and contact change requests will appear here for staff approval." %}
+  {% endif %}
+{% endif %}

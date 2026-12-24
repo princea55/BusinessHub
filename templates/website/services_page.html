@@ -1,0 +1,14 @@
+{% extends "website/base_page.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+{% include "website/includes/page_banner.html" %}
+
+{% if page.body %}
+  <div class="mx-auto max-w-6xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
+    {% for block in page.body %}
+      {% include_block block %}
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

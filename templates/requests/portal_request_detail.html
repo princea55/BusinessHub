@@ -1,0 +1,123 @@
+{% extends "layouts/member.html" %}
+
+{% block page_title %}{{ change_request.reference_code }} · Change Requests · BusinessHub{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-slate-500">
+    <a
+      href="{% url 'portal_requests:list' %}"
+      class="rounded font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+    >
+      Change Requests
+    </a>
+    <span aria-hidden="true">/</span>
+    <span class="text-slate-700">{{ change_request.reference_code }}</span>
+  </nav>
+
+  <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+            {{ change_request.reference_code }} · {{ change_request.get_request_type_display }}
+          </h1>
+          {% include "components/status_badge.html" with status=change_request.status %}
+        </div>
+        <p class="mt-1 text-sm text-slate-600">
+          Submitted on {{ change_request.created_at|date:"M j, Y, P" }}
+          {% if change_request.reviewed_at %}
+            · Reviewed on {{ change_request.reviewed_at|date:"M j, Y, P" }}
+          {% endif %}
+        </p>
+      </div>
+      <div>
+        {% url 'portal_requests:list' as list_url %}
+        {% include "components/button.html" with label="All Requests" href=list_url variant="secondary" %}
+      </div>
+    </div>
+
+    <div class="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Your Reason</h2>
+      <p class="mt-1 whitespace-pre-line text-sm text-slate-800">{{ change_request.reason }}</p>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-6 py-4">
+      <h2 class="text-base font-semibold text-slate-900">Requested Field Changes</h2>
+      <p class="mt-0.5 text-sm text-slate-500">Comparison between previous/current values and what you proposed.</p>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200">
+        <caption class="sr-only">Requested field changes comparison</caption>
+        <thead class="bg-slate-50">
+          <tr>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Field</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Previous / On File</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Proposed</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 bg-white text-sm">
+          {% for row in comparison_rows %}
+            <tr class="{% if row.is_changed %}bg-indigo-50/40{% endif %}">
+              <td class="whitespace-nowrap px-6 py-3.5 font-medium text-slate-900">
+                {{ row.label }}
+                {% if row.is_changed %}
+                  <span class="ml-2 inline-flex items-center rounded bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800">
+                    Changed
+                  </span>
+                {% endif %}
+              </td>
+              <td class="px-6 py-3.5 text-slate-600">
+                {{ row.current_display|default:"Not provided" }}
+              </td>
+              <td class="px-6 py-3.5 font-medium text-slate-900">
+                {% if row.was_cleared %}
+                  <span class="italic text-slate-500">(Cleared)</span>
+                {% else %}
+                  {{ row.proposed_display|default:"Not provided" }}
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-6 py-4">
+      <h2 class="text-base font-semibold text-slate-900">Staff Review &amp; Decision History</h2>
+    </div>
+    {% if approval_actions %}
+      <ul class="divide-y divide-slate-200 px-6 text-sm">
+        {% for action in approval_actions %}
+          <li class="py-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                {% include "components/status_badge.html" with status=action.decision %}
+                <span class="font-medium text-slate-900">
+                  {% if action.approver %}
+                    Reviewed by {{ action.approver.get_full_name|default:action.approver.username }}
+                  {% else %}
+                    Reviewed by Staff
+                  {% endif %}
+                </span>
+              </div>
+              <span class="text-xs text-slate-500">{{ action.acted_at|date:"M j, Y, P" }}</span>
+            </div>
+            {% if action.comment %}
+              <p class="mt-2 rounded-lg bg-slate-50 p-3 text-slate-700">{{ action.comment }}</p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="p-6">
+        {% include "components/empty_state.html" with title="Pending staff review" description="You will see staff approval or rejection notes here once your request has been reviewed." %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

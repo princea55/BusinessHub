@@ -1,0 +1,58 @@
+{% extends "layouts/public.html" %}
+
+{% block page_title %}Sign In · BusinessHub{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-md px-4 py-12 sm:px-6">
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-6 py-5">
+      <h1 class="text-xl font-bold tracking-tight text-slate-900">Sign in to BusinessHub</h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Access the Staff Workspace or Member Portal with your account credentials.
+      </p>
+    </div>
+
+    <form method="post" novalidate class="space-y-5 px-6 py-6">
+      {% csrf_token %}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div role="alert" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900">
+          <ul class="space-y-1">
+            {% for error in form.non_field_errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        {% include "components/form_field.html" with field=field %}
+      {% endfor %}
+
+      <div class="flex items-center justify-end">
+        <a
+          href="{% url 'accounts:password_reset' %}"
+          class="text-sm font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 rounded"
+        >
+          Forgot your password?
+        </a>
+      </div>
+
+      {% include "components/button.html" with label="Sign in" type="submit" variant="primary" extra_classes="w-full" %}
+
+      <p class="border-t border-slate-200 pt-4 text-center text-sm text-slate-600">
+        New member?
+        <a
+          href="{% url 'members:register' %}"
+          class="font-semibold text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 rounded"
+        >
+          Create a member account
+        </a>
+      </p>
+    </form>
+  </section>
+</div>
+{% endblock %}

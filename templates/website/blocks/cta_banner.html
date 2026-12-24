@@ -1,0 +1,33 @@
+{% load website_tags %}
+<section class="rounded-2xl bg-slate-900 px-6 py-10 text-white shadow-sm sm:px-10">
+  <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+    <div class="max-w-2xl">
+      <h2 class="text-2xl font-bold tracking-tight text-white">{{ value.heading }}</h2>
+      {% if value.body %}
+        <p class="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">{{ value.body }}</p>
+      {% endif %}
+    </div>
+    {% resolve_cta_url value.primary_page value.primary_url as primary_href %}
+    {% resolve_cta_url value.secondary_page value.secondary_url as secondary_href %}
+    {% if primary_href and value.primary_label or secondary_href and value.secondary_label %}
+      <div class="flex flex-wrap items-center gap-3">
+        {% if primary_href and value.primary_label %}
+          <a
+            href="{{ primary_href }}"
+            class="inline-flex items-center rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:ring-offset-2 focus:ring-offset-slate-900"
+          >
+            {{ value.primary_label }}
+          </a>
+        {% endif %}
+        {% if secondary_href and value.secondary_label %}
+          <a
+            href="{{ secondary_href }}"
+            class="inline-flex items-center rounded-lg border border-slate-600 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-100 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:ring-offset-2 focus:ring-offset-slate-900"
+          >
+            {{ value.secondary_label }}
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>

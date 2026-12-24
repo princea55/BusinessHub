@@ -1,0 +1,91 @@
+{% load core_tags %}
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p data-locations-announcement role="status" aria-live="polite" class="text-sm text-slate-600">
+      Showing <span class="font-semibold text-slate-900">{{ locations|length }}</span> of
+      <span class="font-semibold text-slate-900">{{ counts.total }}</span> location{{ counts.total|pluralize }}.
+    </p>
+    {% if is_truncated %}
+      <p class="text-xs font-medium text-amber-800">
+        Displaying the first {{ max_map_markers }} matching locations. Refine filters to narrow results.
+      </p>
+    {% endif %}
+  </div>
+
+  {% if locations %}
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+        <caption class="sr-only">
+          BusinessHub office locations and anonymized member service areas
+        </caption>
+        <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <tr>
+            <th scope="col" class="px-4 py-3">Location</th>
+            <th scope="col" class="px-4 py-3">Type</th>
+            <th scope="col" class="px-4 py-3">Status</th>
+            <th scope="col" class="px-4 py-3">Area / Address</th>
+            <th scope="col" class="px-4 py-3">Coordinates</th>
+            <th scope="col" class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 bg-white text-slate-800">
+          {% for loc in locations %}
+            <tr
+              data-location-row="{{ loc.pk }}"
+              class="{% if selected_location and selected_location.pk == loc.pk %}bg-indigo-50/60{% else %}hover:bg-slate-50{% endif %}"
+            >
+              <th scope="row" class="px-4 py-3 font-medium text-slate-900">
+                <div>{{ loc.name }}</div>
+                <div class="text-xs font-normal text-slate-500">{{ loc.code }}</div>
+              </th>
+              <td class="px-4 py-3">
+                {% if loc.is_office %}
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-800 ring-1 ring-inset ring-indigo-600/20">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M4 16.5v-13h-.25a.75.75 0 0 1 0-1.5h12.5a.75.75 0 0 1 0 1.5H16v13h.25a.75.75 0 0 1 0 1.5h-3.5a.75.75 0 0 1-.75-.75v-2.25a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v2.25a.75.75 0 0 1-.75.75h-3.5a.75.75 0 0 1 0-1.5H4Z" clip-rule="evenodd" />
+                    </svg>
+                    <span>{{ loc.get_location_type_display }}</span>
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-inset ring-emerald-600/20">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 0 0 2.273 1.765 11.842 11.842 0 0 0 .976.544l.062.029.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd" />
+                    </svg>
+                    <span>{{ loc.get_location_type_display }}</span>
+                  </span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3">
+                {% include "components/status_badge.html" with status=loc.status %}
+              </td>
+              <td class="px-4 py-3 text-slate-700">{{ loc.display_address }}</td>
+              <td class="px-4 py-3 font-mono text-xs text-slate-600">
+                {{ loc.latitude }}, {{ loc.longitude }}
+              </td>
+              <td class="px-4 py-3 text-right">
+                <div class="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-select-location="{{ loc.pk }}"
+                    aria-pressed="{% if selected_location and selected_location.pk == loc.pk %}true{% else %}false{% endif %}"
+                    class="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  >
+                    Select on map
+                  </button>
+                  <a
+                    href="{% url 'locations:detail' loc.pk %}"
+                    class="rounded-md px-2 py-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  >
+                    Details
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include "components/empty_state.html" with title="No locations found" description="No office or member service locations match the current search and filters." %}
+  {% endif %}
+</div>

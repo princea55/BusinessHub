@@ -1,0 +1,31 @@
+<div
+  x-data="toastManager"
+  aria-live="polite"
+  aria-atomic="false"
+  class="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
+>
+  <template x-for="toast in toasts" :key="toast.id">
+    <div
+      role="status"
+      class="pointer-events-auto flex items-start gap-3 rounded-xl border bg-white p-4 shadow-lg ring-1 ring-black/5"
+      :class="{
+        'border-emerald-200': toast.level === 'success',
+        'border-rose-200': toast.level === 'error',
+        'border-amber-200': toast.level === 'warning',
+        'border-slate-200': toast.level !== 'success' && toast.level !== 'error' && toast.level !== 'warning',
+      }"
+    >
+      <div class="flex-1 text-sm font-medium text-slate-800" x-text="toast.message"></div>
+      <button
+        type="button"
+        @click="dismiss(toast.id)"
+        class="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+        aria-label="Dismiss notification"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+        </svg>
+      </button>
+    </div>
+  </template>
+</div>

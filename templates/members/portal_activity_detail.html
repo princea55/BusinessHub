@@ -1,0 +1,57 @@
+{% extends "layouts/member.html" %}
+
+{% block page_title %}Activity Detail · BusinessHub{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl space-y-6">
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-slate-500">
+    <a
+      href="{% url 'members:dashboard' %}"
+      class="font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 rounded"
+    >
+      Dashboard
+    </a>
+    <span aria-hidden="true">/</span>
+    <a
+      href="{% url 'members:records' %}"
+      class="font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 rounded"
+    >
+      My Records
+    </a>
+    <span aria-hidden="true">/</span>
+    <span class="text-slate-700">Activity #{{ activity.pk }}</span>
+  </nav>
+
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
+      <div>
+        <h1 class="text-lg font-semibold text-slate-900">{{ activity.summary }}</h1>
+        <p class="mt-0.5 text-sm text-slate-500">{{ activity.occurred_at|date:"M j, Y, P" }}</p>
+      </div>
+      {% include "components/status_badge.html" with status=activity.event_type %}
+    </div>
+
+    <dl class="divide-y divide-slate-200 px-6 text-sm">
+      <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+        <dt class="font-medium text-slate-500">Member ID</dt>
+        <dd class="font-mono text-slate-900 sm:col-span-2">{{ activity.member.member_id }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+        <dt class="font-medium text-slate-500">Event type</dt>
+        <dd class="text-slate-900 sm:col-span-2">{{ activity.get_event_type_display }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+        <dt class="font-medium text-slate-500">Details</dt>
+        <dd class="whitespace-pre-line text-slate-700 sm:col-span-2">
+          {{ activity.details|default:"No additional details recorded." }}
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <div>
+    {% url 'members:records' as records_url %}
+    {% include "components/button.html" with label="Back to My Records" href=records_url variant="secondary" %}
+  </div>
+</div>
+{% endblock %}

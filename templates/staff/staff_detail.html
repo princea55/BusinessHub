@@ -1,0 +1,143 @@
+{% extends "layouts/staff.html" %}
+{% load core_tags %}
+
+{% block page_title %}{{ staff_member.full_name }} · Staff · BusinessHub{% endblock %}
+{% block header_title %}Staff Profile{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-slate-500">
+    <a
+      href="{% url 'staff:list' %}"
+      class="font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 rounded"
+    >
+      Staff Directory
+    </a>
+    <span aria-hidden="true">/</span>
+    <span class="text-slate-700">{{ staff_member.full_name }}</span>
+  </nav>
+
+  <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-2xl font-bold tracking-tight text-slate-900">{{ staff_member.full_name }}</h2>
+          {% include "components/status_badge.html" with status=staff_member.role %}
+        </div>
+        <p class="mt-1 text-sm text-slate-600">
+          {{ staff_member.job_title }} · {{ staff_member.department.name }} ({{ staff_member.department.code }})
+        </p>
+        <p class="mt-1 font-mono text-xs text-slate-500">Employee ID: {{ staff_member.employee_id }}</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        {% include "staff/partials/staff_detail_status.html" %}
+        {% url 'staff:edit' staff_member.pk as edit_url %}
+        {% include "components/button.html" with label="Edit Profile" href=edit_url variant="primary" %}
+      </div>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-6 py-4">
+        <h3 class="text-base font-semibold text-slate-900">Employment &amp; Role</h3>
+      </div>
+      <dl class="divide-y divide-slate-200 px-6 text-sm">
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Department</dt>
+          <dd class="text-slate-900 sm:col-span-2">
+            <a
+              href="{% url 'staff:list' %}?department={{ staff_member.department_id }}"
+              class="font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 rounded"
+            >
+              {{ staff_member.department.name }} ({{ staff_member.department.code }})
+            </a>
+          </dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Job title</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ staff_member.job_title }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Access role</dt>
+          <dd class="sm:col-span-2">{% include "components/status_badge.html" with status=staff_member.role %}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Hire date</dt>
+          <dd class="text-slate-900 sm:col-span-2">
+            {% if staff_member.hire_date %}
+              {{ staff_member.hire_date|date:"M j, Y" }}
+            {% else %}
+              <span class="text-slate-400">Not recorded</span>
+            {% endif %}
+          </dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Linked login</dt>
+          <dd class="text-slate-900 sm:col-span-2">
+            {% if staff_member.user %}
+              {{ staff_member.user.username }}
+              <span class="ml-1 text-xs text-slate-500">
+                ({% if staff_member.user.is_active %}Login enabled{% else %}Login disabled{% endif %})
+              </span>
+            {% else %}
+              <span class="text-slate-400">No linked user account</span>
+            {% endif %}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-6 py-4">
+        <h3 class="text-base font-semibold text-slate-900">Contact Information &amp; Bio</h3>
+      </div>
+      <dl class="divide-y divide-slate-200 px-6 text-sm">
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Email</dt>
+          <dd class="text-slate-900 sm:col-span-2">
+            <a
+              href="mailto:{{ staff_member.email }}"
+              class="text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 rounded"
+            >
+              {{ staff_member.email }}
+            </a>
+          </dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Phone</dt>
+          <dd class="text-slate-900 sm:col-span-2">
+            {% if staff_member.phone %}
+              <a
+                href="tel:{{ staff_member.phone }}"
+                class="text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 rounded"
+              >
+                {{ staff_member.phone }}
+              </a>
+            {% else %}
+              <span class="text-slate-400">Not provided</span>
+            {% endif %}
+          </dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Office location</dt>
+          <dd class="text-slate-900 sm:col-span-2">
+            {{ staff_member.office_location|default:"Not provided" }}
+          </dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Profile notes</dt>
+          <dd class="whitespace-pre-line text-slate-700 sm:col-span-2">
+            {{ staff_member.bio|default:"No profile notes recorded." }}
+          </dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Last updated</dt>
+          <dd class="text-slate-600 sm:col-span-2">{{ staff_member.updated_at|date:"M j, Y, P" }}</dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+</div>
+{% endblock %}

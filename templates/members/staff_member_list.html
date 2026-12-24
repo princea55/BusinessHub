@@ -1,0 +1,119 @@
+{% extends "layouts/staff.html" %}
+{% load core_tags %}
+
+{% block page_title %}Members Directory · BusinessHub{% endblock %}
+{% block header_title %}Members Directory{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="text-xl font-bold tracking-tight text-slate-900">Member Records</h2>
+      <p class="mt-1 text-sm text-slate-600">
+        Search, filter, and manage registered members, membership tiers, and account statuses.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      {% url 'staff_members:create' as create_member_url %}
+      {% include "components/button.html" with label="Add Member" href=create_member_url variant="primary" %}
+    </div>
+  </div>
+
+  <section aria-label="Search and filter members" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <form
+      id="member-filter-form"
+      method="get"
+      action="{% url 'staff_members:list' %}"
+      hx-get="{% url 'staff_members:list' %}"
+      hx-target="#member-results"
+      hx-push-url="true"
+      hx-indicator="#member-loading"
+      hx-include="#member-sort-state"
+      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12"
+    >
+      <div class="lg:col-span-5">
+        <label for="member-search" class="block text-sm font-medium text-slate-700">Search members</label>
+        <input
+          id="member-search"
+          type="search"
+          name="q"
+          value="{{ search_query }}"
+          placeholder="Name, email, member ID, or city"
+          hx-get="{% url 'staff_members:list' %}"
+          hx-trigger="input changed delay:300ms, search"
+          hx-include="#member-filter-form, #member-sort-state"
+          hx-target="#member-results"
+          hx-push-url="true"
+          hx-indicator="#member-loading"
+          class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+        >
+      </div>
+
+      <div class="lg:col-span-3">
+        <label for="member-filter-status" class="block text-sm font-medium text-slate-700">Status</label>
+        <select
+          id="member-filter-status"
+          name="status"
+          hx-get="{% url 'staff_members:list' %}"
+          hx-trigger="change"
+          hx-include="#member-filter-form, #member-sort-state"
+          hx-target="#member-results"
+          hx-push-url="true"
+          hx-indicator="#member-loading"
+          class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+        >
+          <option value="">All statuses</option>
+          {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="lg:col-span-3">
+        <label for="member-filter-tier" class="block text-sm font-medium text-slate-700">Membership tier</label>
+        <select
+          id="member-filter-tier"
+          name="tier"
+          hx-get="{% url 'staff_members:list' %}"
+          hx-trigger="change"
+          hx-include="#member-filter-form, #member-sort-state"
+          hx-target="#member-results"
+          hx-push-url="true"
+          hx-indicator="#member-loading"
+          class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+        >
+          <option value="">All tiers</option>
+          {% for value, label in tier_choices %}
+            <option value="{{ value }}" {% if selected_tier == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="flex items-end lg:col-span-1">
+        <button
+          type="submit"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+        >
+          Apply
+        </button>
+      </div>
+    </form>
+
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+      {% include "components/loading_indicator.html" with id="member-loading" label="Updating members directory..." %}
+      {% if has_active_filters %}
+        <a
+          href="{% url 'staff_members:list' %}"
+          class="rounded text-sm font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+        >
+          Reset all filters
+        </a>
+      {% endif %}
+    </div>
+  </section>
+
+  <div id="member-results" aria-live="polite">
+    {% include "members/partials/staff_member_results.html" %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load core_tags %}
+
+{% block title %}{% block page_title %}Staff Workspace{% endblock %} · BusinessHub{% endblock %}
+
+{% block layout %}
+<div x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false" class="min-h-screen lg:flex">
+  <div
+    x-cloak
+    x-show="sidebarOpen"
+    @click="sidebarOpen = false"
+    class="fixed inset-0 z-40 bg-slate-900/50 lg:hidden"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    id="staff-sidebar"
+    aria-label="Staff navigation"
+    class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-slate-900 text-slate-100 transition-transform lg:static lg:translate-x-0"
+    :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+  >
+    <div class="flex h-16 items-center justify-between border-b border-slate-800 px-5">
+      <span class="text-base font-bold tracking-tight text-white">BusinessHub Staff</span>
+      <button
+        type="button"
+        @click="sidebarOpen = false"
+        class="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-400 lg:hidden"
+        aria-label="Close navigation menu"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+        </svg>
+      </button>
+    </div>
+
+    <nav aria-label="Primary staff menu" class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+      {% block sidebar_nav %}
+        {% if request.user.is_authenticated %}
+          {% is_nav_active 'dashboard:index' as dashboard_active %}
+          <a
+            href="{% url 'dashboard:index' %}"
+            {% if dashboard_active %}aria-current="page"{% endif %}
+            class="flex items-center rounded-lg px-3 py-2 text-sm font-medium transition {% if dashboard_active %}bg-indigo-600 text-white{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}"
+          >
+            Dashboard
+          </a>
+          {% is_nav_active 'staff:list, staff:detail, staff:create, staff:edit' as staff_active %}
+          <a
+            href="{% url 'staff:list' %}"
+            {% if staff_active %}aria-current="page"{% endif %}
+            class="flex items-center rounded-lg px-3 py-2 text-sm font-medium transition {% if staff_active %}bg-indigo-600 text-white{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}"
+          >
+            Staff Directory
+          </a>
+          {% is_nav_active 'staff:department_list, staff:department_create, staff:department_edit' as dept_active %}
+          <a
+            href="{% url 'staff:department_list' %}"
+            {% if dept_active %}aria-current="page"{% endif %}
+            class="flex items-center rounded-lg px-3 py-2 text-sm font-medium transition {% if dept_active %}bg-indigo-600 text-white{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}"
+          >
+            Departments
+          </a>
+          {% is_nav_active 'staff_members:list, staff_members:detail, staff_members:create, staff_members:edit' as members_active %}
+          <a
+            href="{% url 'staff_members:list' %}"
+            {% if members_active %}aria-current="page"{% endif %}
+            class="flex items-center rounded-lg px-3 py-2 text-sm font-medium transition {% if members_active %}bg-indigo-600 text-white{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}"
+          >
+            Members
+          </a>
+          {% is_nav_active 'staff_requests:list, staff_requests:detail' as requests_active %}
+          <a
+            href="{% url 'staff_requests:list' %}"
+            {% if requests_active %}aria-current="page"{% endif %}
+            class="flex items-center rounded-lg px-3 py-2 text-sm font-medium transition {% if requests_active %}bg-indigo-600 text-white{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}"
+          >
+            Change Requests
+          </a>
+          {% is_nav_active 'locations:index, locations:detail' as locations_active %}
+          <a
+            href="{% url 'locations:index' %}"
+            {% if locations_active %}aria-current="page"{% endif %}
+            class="flex items-center rounded-lg px-3 py-2 text-sm font-medium transition {% if locations_active %}bg-indigo-600 text-white{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}"
+          >
+            Locations
+          </a>
+        {% endif %}
+        {% if request.user.is_authenticated %}
+          {% is_nav_active 'accounts:profile, accounts:password_change, accounts:password_change_done' as account_active %}
+          <a
+            href="{% url 'accounts:profile' %}"
+            {% if account_active %}aria-current="page"{% endif %}
+            class="flex items-center rounded-lg px-3 py-2 text-sm font-medium transition {% if account_active %}bg-indigo-600 text-white{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}"
+          >
+            My Account
+          </a>
+        {% endif %}
+      {% endblock %}
+    </nav>
+
+    <div class="border-t border-slate-800 px-4 py-3 text-xs text-slate-400">
+      {% block sidebar_footer %}Internal Operations{% endblock %}
+    </div>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          @click="sidebarOpen = true"
+          :aria-expanded="sidebarOpen.toString()"
+          aria-controls="staff-sidebar"
+          class="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 lg:hidden"
+          aria-label="Open navigation menu"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-lg font-semibold text-slate-900">{% block header_title %}Staff Workspace{% endblock %}</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        {% block user_menu %}
+          {% if request.user.is_authenticated %}
+            <div class="flex items-center gap-3">
+              <div class="hidden text-right sm:block">
+                <p class="text-sm font-medium text-slate-900">
+                  {{ request.user.get_full_name|default:request.user.username }}
+                </p>
+                {% if request.user.profile %}
+                  <p class="text-xs text-slate-500">{{ request.user.profile.get_role_display }}</p>
+                {% endif %}
+              </div>
+              <a
+                href="{% url 'accounts:profile' %}"
+                class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+              >
+                Account
+              </a>
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button
+                  type="submit"
+                  class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+                >
+                  Sign out
+                </button>
+              </form>
+            </div>
+          {% endif %}
+        {% endblock %}
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1" class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      {% include "components/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
+      BusinessHub Staff Portal
+    </footer>
+  </div>
+</div>
+{% endblock %}

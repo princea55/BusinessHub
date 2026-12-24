@@ -1,0 +1,169 @@
+{% extends "layouts/member.html" %}
+
+{% block page_title %}My Records · BusinessHub{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">My Records</h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Review your personal details, contact channels, address, membership plan, and account history.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      {% include "components/status_badge.html" with status=member.status %}
+      {% url 'members:dashboard' as dashboard_url %}
+      {% include "components/button.html" with label="Back to Dashboard" href=dashboard_url variant="secondary" %}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-6 py-4">
+        <h2 class="text-base font-semibold text-slate-900">Personal Information</h2>
+      </div>
+      <dl class="divide-y divide-slate-200 px-6 text-sm">
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Member ID</dt>
+          <dd class="font-mono text-slate-900 sm:col-span-2">{{ member.member_id }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">First name</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.first_name }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Last name</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.last_name }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Date of birth</dt>
+          <dd class="text-slate-900 sm:col-span-2">
+            {% if member.date_of_birth %}
+              {{ member.date_of_birth|date:"M j, Y" }}
+            {% else %}
+              <span class="text-slate-400">Not recorded</span>
+            {% endif %}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-6 py-4">
+        <h2 class="text-base font-semibold text-slate-900">Contact Information</h2>
+      </div>
+      <dl class="divide-y divide-slate-200 px-6 text-sm">
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Email address</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.email }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Phone number</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.phone|default:"Not provided" }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Preferred contact</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.get_preferred_contact_method_display }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Emergency contact</dt>
+          <dd class="text-slate-900 sm:col-span-2">
+            {% if member.emergency_contact_name or member.emergency_contact_phone %}
+              {{ member.emergency_contact_name|default:"Contact" }}
+              {% if member.emergency_contact_phone %}
+                · {{ member.emergency_contact_phone }}
+              {% endif %}
+            {% else %}
+              <span class="text-slate-400">Not provided</span>
+            {% endif %}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-6 py-4">
+        <h2 class="text-base font-semibold text-slate-900">Mailing Address</h2>
+      </div>
+      <dl class="divide-y divide-slate-200 px-6 text-sm">
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Street address</dt>
+          <dd class="text-slate-900 sm:col-span-2">
+            {% if member.address_line_1 or member.address_line_2 %}
+              <div>{{ member.address_line_1 }}</div>
+              {% if member.address_line_2 %}
+                <div>{{ member.address_line_2 }}</div>
+              {% endif %}
+            {% else %}
+              <span class="text-slate-400">Not provided</span>
+            {% endif %}
+          </dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">City &amp; state</dt>
+          <dd class="text-slate-900 sm:col-span-2">
+            {% if member.city or member.state_province %}
+              {{ member.city }}{% if member.city and member.state_province %}, {% endif %}{{ member.state_province }}
+            {% else %}
+              <span class="text-slate-400">Not provided</span>
+            {% endif %}
+          </dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Postal code</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.postal_code|default:"Not provided" }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Country</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.country|default:"Not provided" }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-6 py-4">
+        <h2 class="text-base font-semibold text-slate-900">Membership Details</h2>
+      </div>
+      <dl class="divide-y divide-slate-200 px-6 text-sm">
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Account status</dt>
+          <dd class="sm:col-span-2">{% include "components/status_badge.html" with status=member.status %}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Membership tier</dt>
+          <dd class="sm:col-span-2">{% include "components/status_badge.html" with status=member.membership_tier %}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Joined date</dt>
+          <dd class="text-slate-900 sm:col-span-2">{{ member.joined_date|date:"M j, Y" }}</dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="font-medium text-slate-500">Renewal date</dt>
+          <dd class="text-slate-900 sm:col-span-2">
+            {% if member.renewal_date %}
+              {{ member.renewal_date|date:"M j, Y" }}
+            {% else %}
+              <span class="text-slate-400">Not scheduled</span>
+            {% endif %}
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  <section id="account-history" class="space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">Account History</h2>
+        <p class="text-sm text-slate-600">Chronological log of updates to your membership record.</p>
+      </div>
+      {% include "components/loading_indicator.html" with id="portal-activity-loading" label="Loading activity..." %}
+    </div>
+
+    <div id="portal-activity-results" aria-live="polite">
+      {% include "members/partials/portal_activity_results.html" %}
+    </div>
+  </section>
+</div>
+{% endblock %}

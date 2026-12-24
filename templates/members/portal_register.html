@@ -1,0 +1,59 @@
+{% extends "layouts/public.html" %}
+
+{% block page_title %}Member Registration · BusinessHub{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-lg px-4 py-12 sm:px-6">
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-6 py-5">
+      <h1 class="text-xl font-bold tracking-tight text-slate-900">Create a Member Account</h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Register to access the BusinessHub Member Portal. New memberships begin with a Pending review status.
+      </p>
+    </div>
+
+    <form method="post" novalidate class="space-y-5 px-6 py-6">
+      {% csrf_token %}
+
+      {% if form.errors %}
+        <div role="alert" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900">
+          Please correct the highlighted fields below before continuing.
+        </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div role="alert" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900">
+          <ul class="space-y-1">
+            {% for error in form.non_field_errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {% include "components/form_field.html" with field=form.first_name %}
+        {% include "components/form_field.html" with field=form.last_name %}
+      </div>
+
+      {% include "components/form_field.html" with field=form.username %}
+      {% include "components/form_field.html" with field=form.email %}
+      {% include "components/form_field.html" with field=form.phone %}
+      {% include "components/form_field.html" with field=form.password1 %}
+      {% include "components/form_field.html" with field=form.password2 %}
+
+      {% include "components/button.html" with label="Create Member Account" type="submit" variant="primary" extra_classes="w-full" %}
+
+      <p class="border-t border-slate-200 pt-4 text-center text-sm text-slate-600">
+        Already have an account?
+        <a
+          href="{% url 'accounts:login' %}"
+          class="font-semibold text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 rounded"
+        >
+          Sign in
+        </a>
+      </p>
+    </form>
+  </section>
+</div>
+{% endblock %}

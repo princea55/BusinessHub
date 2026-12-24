@@ -1,0 +1,73 @@
+{% extends base_layout %}
+
+{% block page_title %}My Account · BusinessHub{% endblock %}
+{% block header_title %}My Account{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  {% if base_layout != "layouts/staff.html" %}
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">My Account</h1>
+      <p class="mt-1 text-sm text-slate-600">Review your account identity, role access, and security settings.</p>
+    </div>
+  {% endif %}
+
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900">Account Details</h2>
+        <p class="mt-0.5 text-sm text-slate-500">Signed-in identity and assigned BusinessHub role.</p>
+      </div>
+      {% if user_role %}
+        {% include "components/status_badge.html" with status=user_role %}
+      {% endif %}
+    </div>
+
+    <dl class="divide-y divide-slate-200 px-6 text-sm">
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3 sm:gap-4">
+        <dt class="font-medium text-slate-500">Username</dt>
+        <dd class="text-slate-900 sm:col-span-2">{{ request.user.username }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3 sm:gap-4">
+        <dt class="font-medium text-slate-500">Full name</dt>
+        <dd class="text-slate-900 sm:col-span-2">{{ request.user.get_full_name|default:"Not provided" }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3 sm:gap-4">
+        <dt class="font-medium text-slate-500">Email address</dt>
+        <dd class="text-slate-900 sm:col-span-2">{{ request.user.email|default:"Not provided" }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3 sm:gap-4">
+        <dt class="font-medium text-slate-500">Last sign-in</dt>
+        <dd class="text-slate-900 sm:col-span-2">
+          {% if request.user.last_login %}
+            {{ request.user.last_login|date:"M j, Y, P" }}
+          {% else %}
+            Current session
+          {% endif %}
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-5">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900">Password &amp; Session Security</h2>
+        <p class="mt-0.5 text-sm text-slate-500">Keep your credentials up to date or sign out of this session.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        {% url 'accounts:password_change' as password_change_url %}
+        {% include "components/button.html" with label="Change password" href=password_change_url variant="secondary" %}
+        {% if user_role == "admin" %}
+          <a
+            href="{% url 'admin:index' %}"
+            class="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+          >
+            Open Django Admin
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

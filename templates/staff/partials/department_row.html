@@ -1,0 +1,45 @@
+<tr id="department-row-{{ department.pk }}" {% if oob %}hx-swap-oob="outerHTML"{% endif %} class="hover:bg-slate-50/75">
+  <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-slate-700">
+    {{ department.code }}
+  </td>
+  <td class="px-4 py-3.5">
+    <div class="font-medium text-slate-900">{{ department.name }}</div>
+    {% if department.description %}
+      <p class="mt-0.5 line-clamp-1 text-xs text-slate-500">{{ department.description }}</p>
+    {% endif %}
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5 text-sm text-slate-700">
+    <a
+      href="{% url 'staff:list' %}?department={{ department.pk }}"
+      class="font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 rounded"
+    >
+      {{ department.active_staff_count }} active
+    </a>
+    <span class="text-xs text-slate-400">({{ department.total_staff_count }} total)</span>
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5">
+    {% include "components/status_badge.html" with status=department.status %}
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5 text-right text-sm">
+    <div class="inline-flex items-center justify-end gap-2">
+      <a
+        href="{% url 'staff:department_edit' department.pk %}"
+        class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+      >
+        Edit
+      </a>
+      <button
+        type="button"
+        hx-post="{% url 'staff:department_toggle_status' department.pk %}"
+        hx-swap="none"
+        hx-confirm="{% if department.is_active %}Deactivate department {{ department.name }}? Existing staff stay assigned, but it will be hidden on new staff forms.{% else %}Activate department {{ department.name }}?{% endif %}"
+        data-confirm-title="{% if department.is_active %}Deactivate department{% else %}Activate department{% endif %}"
+        data-confirm-label="{% if department.is_active %}Deactivate{% else %}Activate{% endif %}"
+        data-confirm-variant="{% if department.is_active %}danger{% else %}primary{% endif %}"
+        class="rounded-lg border px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-offset-1 {% if department.is_active %}border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 focus:ring-rose-600{% else %}border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus:ring-emerald-600{% endif %}"
+      >
+        {% if department.is_active %}Deactivate{% else %}Activate{% endif %}
+      </button>
+    </div>
+  </td>
+</tr>

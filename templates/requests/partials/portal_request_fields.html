@@ -1,0 +1,79 @@
+<div class="border-b border-slate-200 bg-slate-50/75 px-6 py-4">
+  <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Request Category</p>
+  <nav aria-label="Change request categories" class="mt-2 flex flex-wrap gap-2">
+    {% for value, label in type_choices %}
+      <a
+        href="{% url 'portal_requests:create' %}?type={{ value }}"
+        hx-get="{% url 'portal_requests:create' %}?type={{ value }}&amp;partial=fields"
+        hx-target="#portal-request-form-panel"
+        hx-push-url="{% url 'portal_requests:create' %}?type={{ value }}"
+        hx-indicator="#request-type-loading"
+        {% if selected_type == value %}aria-current="page"{% endif %}
+        class="rounded-lg border px-3.5 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 {% if selected_type == value %}border-indigo-600 bg-indigo-600 text-white shadow-sm{% else %}border-slate-300 bg-white text-slate-700 hover:bg-slate-50{% endif %}"
+      >
+        {{ label }}
+      </a>
+    {% endfor %}
+  </nav>
+</div>
+
+{% if existing_pending %}
+  <div role="status" class="mx-6 mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+    <p class="font-medium">
+      You already have a pending {{ existing_pending.get_request_type_display|lower }} request
+      ({{ existing_pending.reference_code }}).
+    </p>
+    <p class="mt-1">
+      Please wait until staff review it before submitting another request in this category.
+      <a
+        href="{% url 'portal_requests:detail' existing_pending.pk %}"
+        class="font-semibold underline hover:text-amber-950"
+      >
+        View {{ existing_pending.reference_code }}
+      </a>
+    </p>
+  </div>
+{% endif %}
+
+<form method="post" action="{% url 'portal_requests:create' %}?type={{ selected_type }}" novalidate class="space-y-6 px-6 py-6">
+  {% csrf_token %}
+  <input type="hidden" name="request_type" value="{{ selected_type }}">
+
+  {% if form.errors %}
+    <div role="alert" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900">
+      Please review the highlighted issues below before submitting.
+    </div>
+  {% endif %}
+
+  {% if form.non_field_errors %}
+    <div role="alert" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900">
+      <ul class="space-y-1">
+        {% for error in form.non_field_errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <fieldset class="space-y-4">
+    <legend class="text-sm font-semibold uppercase tracking-wide text-slate-500">Proposed Values</legend>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {% for field in form.get_proposed_fields %}
+        <div {% if field.name == "address_line_1" or field.name == "address_line_2" %}class="sm:col-span-2"{% endif %}>
+          {% include "components/form_field.html" with field=field %}
+        </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="space-y-4 border-t border-slate-200 pt-5">
+    <legend class="text-sm font-semibold uppercase tracking-wide text-slate-500">Justification</legend>
+    {% include "components/form_field.html" with field=form.reason %}
+  </fieldset>
+
+  <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-5">
+    {% url 'portal_requests:list' as cancel_url %}
+    {% include "components/button.html" with label="Cancel" href=cancel_url variant="secondary" %}
+    {% include "components/button.html" with label="Submit Request" type="submit" variant="primary" disabled=existing_pending %}
+  </div>
+</form>

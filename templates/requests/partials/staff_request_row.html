@@ -1,0 +1,48 @@
+{% load request_tags %}
+<tr class="hover:bg-slate-50/75">
+  <td class="px-4 py-3.5 text-sm">
+    <a
+      href="{% url 'staff_requests:detail' req.pk %}"
+      class="font-mono font-semibold text-slate-900 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 rounded"
+    >
+      {{ req.reference_code }}
+    </a>
+    <p class="mt-0.5 text-xs text-slate-500">{{ req|changed_fields_summary }}</p>
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5 text-sm text-slate-600">
+    {{ req.created_at|date:"M j, Y" }}
+  </td>
+  <td class="px-4 py-3.5 text-sm">
+    <a
+      href="{% url 'staff_members:detail' req.member.pk %}"
+      class="font-medium text-slate-900 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 rounded"
+    >
+      {{ req.member.full_name }}
+    </a>
+    <p class="text-xs font-mono text-slate-500">{{ req.member.member_id }}</p>
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5 text-sm">
+    {% include "components/status_badge.html" with status=req.request_type %}
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5 text-sm">
+    {% include "components/status_badge.html" with status=req.status %}
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5 text-sm text-slate-600">
+    {% if req.reviewed_at %}
+      <span>{{ req.reviewed_at|date:"M j, Y" }}</span>
+      {% if req.reviewed_by %}
+        <p class="text-xs text-slate-500">by {{ req.reviewed_by.username }}</p>
+      {% endif %}
+    {% else %}
+      <span class="text-slate-400">Awaiting review</span>
+    {% endif %}
+  </td>
+  <td class="whitespace-nowrap px-4 py-3.5 text-right text-sm">
+    <a
+      href="{% url 'staff_requests:detail' req.pk %}"
+      class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+    >
+      {% if req.is_pending %}Review{% else %}View{% endif %}
+    </a>
+  </td>
+</tr>

@@ -1,0 +1,23 @@
+{% extends "layouts/staff.html" %}
+
+{% block page_title %}{{ change_request.reference_code }} · Change Requests · BusinessHub{% endblock %}
+{% block header_title %}Review Change Request{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-slate-500">
+    <a
+      href="{% url 'staff_requests:list' %}"
+      class="rounded font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+    >
+      Change Requests
+    </a>
+    <span aria-hidden="true">/</span>
+    <span class="text-slate-700">{{ change_request.reference_code }}</span>
+  </nav>
+
+  <div id="staff-request-detail-panel">
+    {% include "requests/partials/staff_request_detail_panel.html" %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+<div id="member-detail-status" class="flex flex-wrap items-center gap-3">
+  {% include "components/status_badge.html" with status=member.status %}
+  <button
+    type="button"
+    hx-post="{% url 'staff_members:toggle_status' member.pk %}"
+    hx-vals='{"target": "detail"}'
+    hx-target="#member-detail-status"
+    hx-swap="outerHTML"
+    hx-confirm="{% if member.is_active %}Deactivate {{ member.full_name }}?{% else %}Activate {{ member.full_name }}?{% endif %}"
+    data-confirm-title="{% if member.is_active %}Deactivate member{% else %}Activate member{% endif %}"
+    data-confirm-label="{% if member.is_active %}Deactivate{% else %}Activate{% endif %}"
+    data-confirm-variant="{% if member.is_active %}danger{% else %}primary{% endif %}"
+    class="rounded-lg border px-3.5 py-2 text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 {% if member.is_active %}border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 focus:ring-rose-600{% else %}border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus:ring-emerald-600{% endif %}"
+  >
+    {% if member.is_active %}Deactivate{% else %}Activate{% endif %}
+  </button>
+</div>

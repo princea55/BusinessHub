@@ -1,0 +1,117 @@
+{% load core_tags %}
+<aside
+  data-location-detail-panel
+  data-selected-location-id="{{ location.pk|default:'' }}"
+  aria-labelledby="location-detail-heading"
+  aria-live="polite"
+  class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+>
+  <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Location Details</p>
+      <h2 id="location-detail-heading" class="mt-1 text-lg font-semibold text-slate-900">
+        {% if location %}{{ location.name }}{% else %}No Location Selected{% endif %}
+      </h2>
+      {% if location %}
+        <p class="mt-0.5 text-xs font-medium text-slate-500">Code: {{ location.code }}</p>
+      {% endif %}
+    </div>
+    {% if location %}
+      {% include "components/status_badge.html" with status=location.status %}
+    {% endif %}
+  </div>
+
+  {% if location %}
+    <div class="mt-4 space-y-4 text-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        {% if location.is_office %}
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-800 ring-1 ring-inset ring-indigo-600/20">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M4 16.5v-13h-.25a.75.75 0 0 1 0-1.5h12.5a.75.75 0 0 1 0 1.5H16v13h.25a.75.75 0 0 1 0 1.5h-3.5a.75.75 0 0 1-.75-.75v-2.25a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v2.25a.75.75 0 0 1-.75.75h-3.5a.75.75 0 0 1 0-1.5H4Zm3.5-9a.75.75 0 0 1 .75-.75h1a.75.75 0 0 1 .75.75v1a.75.75 0 0 1-.75.75h-1a.75.75 0 0 1-.75-.75v-1Zm3.25-.75a.75.75 0 0 0-.75.75v1c0 .414.336.75.75.75h1a.75.75 0 0 0 .75-.75v-1a.75.75 0 0 0-.75-.75h-1ZM7.5 11.5a.75.75 0 0 1 .75-.75h1a.75.75 0 0 1 .75.75v1a.75.75 0 0 1-.75.75h-1a.75.75 0 0 1-.75-.75v-1Zm3.25-.75a.75.75 0 0 0-.75.75v1c0 .414.336.75.75.75h1a.75.75 0 0 0 .75-.75v-1a.75.75 0 0 0-.75-.75h-1Z" clip-rule="evenodd" />
+            </svg>
+            <span>{{ location.get_location_type_display }}</span>
+          </span>
+        {% else %}
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-inset ring-emerald-600/20">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 0 0 2.273 1.765 11.842 11.842 0 0 0 .976.544l.062.029.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd" />
+            </svg>
+            <span>{{ location.get_location_type_display }}</span>
+          </span>
+        {% endif %}
+      </div>
+
+      <dl class="space-y-3 border-t border-slate-100 pt-3">
+        <div>
+          <dt class="text-xs font-medium text-slate-500">
+            {% if location.is_office %}Office Address{% else %}Service Area (Anonymized){% endif %}
+          </dt>
+          <dd class="mt-0.5 text-slate-900">{{ location.display_address }}</dd>
+          {% if not location.is_office %}
+            <dd class="mt-1 text-xs text-slate-500">
+              Private member street addresses are omitted for privacy.
+            </dd>
+          {% endif %}
+        </div>
+
+        <div>
+          <dt class="text-xs font-medium text-slate-500">Coordinates</dt>
+          <dd class="mt-0.5 font-mono text-xs text-slate-700">
+            {{ location.latitude }}, {{ location.longitude }}
+          </dd>
+        </div>
+
+        {% if location.is_office and location.operating_hours %}
+          <div>
+            <dt class="text-xs font-medium text-slate-500">Operating Hours</dt>
+            <dd class="mt-0.5 text-slate-900">{{ location.operating_hours }}</dd>
+          </div>
+        {% endif %}
+
+        {% if location.is_office and location.contact_phone %}
+          <div>
+            <dt class="text-xs font-medium text-slate-500">Phone</dt>
+            <dd class="mt-0.5 text-slate-900">{{ location.contact_phone }}</dd>
+          </div>
+        {% endif %}
+
+        {% if location.is_office and location.contact_email %}
+          <div>
+            <dt class="text-xs font-medium text-slate-500">Email</dt>
+            <dd class="mt-0.5 text-slate-900">{{ location.contact_email }}</dd>
+          </div>
+        {% endif %}
+
+        {% if location.notes %}
+          <div>
+            <dt class="text-xs font-medium text-slate-500">Notes</dt>
+            <dd class="mt-0.5 text-slate-700">{{ location.notes }}</dd>
+          </div>
+        {% endif %}
+      </dl>
+
+      <div class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+        {% if not hide_map_focus %}
+          <button
+            type="button"
+            data-focus-selected-marker
+            data-location-id="{{ location.pk }}"
+            class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+          >
+            Focus on map
+          </button>
+        {% endif %}
+        <a
+          href="{% url 'locations:detail' location.pk %}"
+          class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+        >
+          Open detail view
+        </a>
+      </div>
+    </div>
+  {% else %}
+    <p class="mt-4 text-sm text-slate-600">
+      Select any map marker or choose a row in the accessible locations table below to inspect coordinates and area details.
+    </p>
+  {% endif %}
+</aside>

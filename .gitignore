@@ -1,0 +1,30 @@
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Tooling & test caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django runtime & static build outputs
+db.sqlite3
+staticfiles/
+media/
+static/css/output.css
+
+# OS & editor files
+.DS_Store
+*.swp

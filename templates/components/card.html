@@ -1,0 +1,27 @@
+<section class="rounded-xl border border-slate-200 bg-white shadow-sm {{ card_classes|default:'' }}">
+  {% if title or subtitle or action_url %}
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
+      <div>
+        {% if title %}
+          <h2 class="text-base font-semibold text-slate-900">{{ title }}</h2>
+        {% endif %}
+        {% if subtitle %}
+          <p class="mt-0.5 text-sm text-slate-500">{{ subtitle }}</p>
+        {% endif %}
+      </div>
+      {% if action_url and action_label %}
+        <a
+          href="{{ action_url }}"
+          class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1"
+        >
+          {{ action_label }}
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if body %}
+    <div class="px-6 py-4 text-sm text-slate-700">
+      {{ body }}
+    </div>
+  {% endif %}
+</section>

@@ -1,0 +1,94 @@
+{% extends "website/base_page.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+{% include "website/includes/page_banner.html" %}
+
+<div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <section aria-labelledby="contact-form-heading" class="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 px-6 py-5">
+          <h2 id="contact-form-heading" class="text-xl font-semibold text-slate-900">
+            Send us a message
+          </h2>
+          <p class="mt-1 text-sm text-slate-600">
+            Fields marked with <span class="text-rose-600" aria-hidden="true">*</span><span class="sr-only">an asterisk</span> are required.
+          </p>
+        </div>
+
+        {% if form.fields %}
+          <form action="{% pageurl page %}" method="post" novalidate class="space-y-5 px-6 py-6">
+            {% csrf_token %}
+
+            {% if form.errors %}
+              <div role="alert" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900">
+                Please review the highlighted fields below and correct any errors.
+                {% if form.non_field_errors %}
+                  <ul class="mt-2 list-disc pl-5 space-y-1">
+                    {% for error in form.non_field_errors %}
+                      <li>{{ error }}</li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            {% for field in form %}
+              {% if field.field.widget.allow_multiple_selected or field.field.widget.input_type == "radio" %}
+                <fieldset class="space-y-2">
+                  <legend class="block text-sm font-medium text-slate-700">
+                    {{ field.label }}
+                    {% if field.field.required %}
+                      <span class="text-rose-600" aria-hidden="true">*</span>
+                      <span class="sr-only">(required)</span>
+                    {% endif %}
+                  </legend>
+                  <div class="space-y-2 pt-1">
+                    {% for choice in field %}
+                      <label class="flex items-center gap-2 text-sm text-slate-700">
+                        {{ choice.tag }}
+                        <span>{{ choice.choice_label }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+                  {% if field.help_text %}
+                    <p class="text-xs text-slate-500">{{ field.help_text }}</p>
+                  {% endif %}
+                  {% if field.errors %}
+                    <ul role="alert" class="space-y-0.5 text-xs font-medium text-rose-700">
+                      {% for error in field.errors %}
+                        <li>{{ error }}</li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                </fieldset>
+              {% else %}
+                {% include "components/form_field.html" with field=field %}
+              {% endif %}
+            {% endfor %}
+
+            <div class="pt-2">
+              {% include "components/button.html" with label=page.submit_button_label|default:"Send message" type="submit" variant="primary" %}
+            </div>
+          </form>
+        {% else %}
+          <div class="px-6 py-8">
+            <p class="text-sm text-slate-600">
+              Contact form fields have not been configured in Wagtail Admin yet.
+            </p>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="space-y-8 lg:col-span-5">
+      {% if page.body %}
+        {% for block in page.body %}
+          {% include_block block %}
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
