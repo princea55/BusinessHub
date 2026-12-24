@@ -85,7 +85,21 @@ Anyone can visit these pages without signing in:
 - **`/services/` (Services):** Service catalog cards for onboarding, approvals, and analytics.
 - **`/faq/` (FAQ):** Answers to common questions about member status, change requests, and address privacy.
 - **`/contact/` (Contact Us):** Working inquiry form (writes notification emails to the local console log during development).
-- **`/cms/` & `/documents/` (Website Editor):** Available to **admin/superuser** accounts (`admin_demo`) to edit pages, banners, navigation menus, and uploaded documents.
+- **`/cms/` & `/documents/` (Website Editor):** Available to **admin/superuser** accounts (`admin_demo`). After signing in (which lands on `/staff/dashboard/`), open <http://localhost:8000/cms/> in your browser to edit pages, banners, navigation menus, and uploaded documents.
+
+![Public Home Page](docs/screenshots/public-home.png)
+
+![Public FAQ Page](docs/screenshots/public-faq.jpg)
+
+#### Managing Dynamic Content in Wagtail CMS (`/cms/`)
+
+Non-technical admins can manage all public pages, FAQ items, images, and menus directly from the Wagtail dashboard:
+
+![Wagtail CMS Dashboard](docs/screenshots/wagtail-cms-home.jpg)
+
+![Wagtail Pages Tree](docs/screenshots/wagtail-cms-pages.jpg)
+
+![Wagtail FAQ Editor](docs/screenshots/wagtail-cms-faq-editor.jpg)
 
 ### 2. Member Portal (Private to Each Member)
 
@@ -96,6 +110,8 @@ Members can register themselves or sign in to view **only their own** account da
 - **`/portal/records/` (My Records):** Shows full personal, contact, address, and membership details plus a paginated account history (`/portal/activity/<id>/`).
 - **`/portal/requests/` (My Change Requests):** Members can submit requests (`/portal/requests/new/`) to update their **profile**, **address**, or **contact info** (one pending request per category at a time) and check staff feedback on `/portal/requests/<id>/`.
 
+![Member Portal Dashboard](docs/screenshots/member-dashboard.png)
+
 ### 3. Staff Workspace (Internal Staff & Admins)
 
 Staff and Admin accounts share the internal workspace:
@@ -105,6 +121,10 @@ Staff and Admin accounts share the internal workspace:
 - **`/staff/members/` (Member Directory):** Staff-side list, search, create, edit, and status management for all member records.
 - **`/staff/requests/` (Approval Queue):** Filterable queue where staff review before-and-after field changes. Approving a request updates the member record and syncs name/email changes to the linked login account in one safe database step (blocking approval if the email belongs to another user). Rejecting a request requires a written reason.
 - **`/staff/locations/` (Locations Map):** Interactive OpenStreetMap view (via Leaflet.js) displaying **6** office sites and **10** anonymized member service areas, with type/status filters, search, map marker popups, and a detail panel (`/staff/locations/<id>/`).
+
+![Staff Operations Dashboard](docs/screenshots/staff-dashboard.jpg)
+
+![Locations Map](docs/screenshots/staff-locations-map.png)
 
 ### 4. Account & Operations Links
 
